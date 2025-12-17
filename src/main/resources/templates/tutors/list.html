@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Репетиторы', ~{::main})}">
+<main>
+
+    <div class="card">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">Репетиторы</h1>
+                <p class="sub">Откройте профиль и посмотрите детали.</p>
+            </div>
+            <span class="badge">репетиторы</span>
+        </div>
+
+        <div class="card__body">
+
+            <div class="alert ok" th:if="${msg}"><span th:text="${msg}"></span></div>
+            <div class="alert err" th:if="${error}"><span th:text="${error}"></span></div>
+
+            <form method="get" th:action="@{/tutors}" class="split" style="margin-top:8px;">
+                <input class="input" type="text" name="q" placeholder="Поиск по ФИО репетитора..."
+                       style="max-width:420px;" th:value="${q}">
+                <button class="btn primary" type="submit">Найти</button>
+                <a class="btn ghost" th:href="@{/tutors}">Сброс</a>
+            </form>
+
+            <table class="table" style="margin-top:14px;">
+                <thead>
+                <tr>
+                    <th>ФИО</th>
+                    <th>Ставка/час</th>
+                    <th>Предметы</th>
+                    <th></th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="t : ${tutors}">
+                    <td th:text="${t.user.fullName}">ФИО</td>
+
+                    <td th:text="${t.hourlyRate != null ? t.hourlyRate : '—'}">—</td>
+
+                    <td>
+                        <span th:if="${#lists.isEmpty(t.subjects)}" class="sub" style="margin:0;">—</span>
+                        <span th:each="s : ${t.subjects}" class="pill" th:text="${s.name}">Предмет</span>
+                    </td>
+
+                    <td class="split">
+                        <a class="btn ghost" th:href="@{/tutors/{id}(id=${t.id})}">Открыть</a>
+
+                        <a class="btn primary"
+                           sec:authorize="hasRole('TUTOR')"
+                           th:if="${currentUserId != null and t.user.id == currentUserId}"
+                           th:href="@{/tutors/me/edit}">
+                            Редактировать
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</main>
+</html>

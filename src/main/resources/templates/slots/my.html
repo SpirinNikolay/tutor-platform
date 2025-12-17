@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Мои слоты', ~{::main})}">
+<main>
+    <div class="card" style="max-width: 900px; margin: 0 auto;">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">Мои слоты</h1>
+                <p class="sub">Добавляйте доступное время для бронирования.</p>
+            </div>
+            <span class="badge">slots</span>
+        </div>
+
+        <div class="card__body">
+            <div class="alert ok" th:if="${msg}"><span th:text="${msg}"></span></div>
+            <div class="alert err" th:if="${error}"><span th:text="${error}"></span></div>
+
+            <form th:action="@{/slots/me}" method="post"
+                  class="grid" style="grid-template-columns: 1fr 1fr auto; gap: 10px;">
+
+                <!-- ✅ CSRF опционально -->
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+
+                <div class="field">
+                    <label>Начало</label>
+                    <input type="datetime-local" name="start" required>
+                </div>
+                <div class="field">
+                    <label>Конец</label>
+                    <input type="datetime-local" name="end" required>
+                </div>
+                <div class="field" style="align-self:end;">
+                    <button class="btn primary" type="submit">Добавить</button>
+                </div>
+            </form>
+
+            <hr class="hr">
+
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>Начало</th>
+                    <th>Конец</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+
+                <tr th:each="s : ${slots}">
+                    <!-- ✅ форматируем Instant -->
+                    <td th:text="${#temporals.format(
+                            T(java.time.LocalDateTime).ofInstant(s.startTs, T(java.time.ZoneId).systemDefault()),
+                            'dd.MM.yyyy HH:mm')}">
+                        —
+                    </td>
+
+                    <td th:text="${#temporals.format(
+                            T(java.time.LocalDateTime).ofInstant(s.endTs, T(java.time.ZoneId).systemDefault()),
+                            'dd.MM.yyyy HH:mm')}">
+                        —
+                    </td>
+
+                    <td>
+                        <form th:action="@{/slots/me/{id}/delete(id=${s.id})}"
+                              method="post" style="margin:0;">
+
+                            <!-- ✅ CSRF опционально -->
+                            <input type="hidden"
+                                   th:if="${_csrf != null}"
+                                   th:name="${_csrf.parameterName}"
+                                   th:value="${_csrf.token}"/>
+
+                            <button class="btn danger" type="submit">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(slots)}">
+                    <td colspan="3" style="text-align:center; opacity:.75; padding:18px;">
+                        Слотов пока нет
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</main>
+</html>

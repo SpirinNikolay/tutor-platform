@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Мои бронирования', ~{::main})}">
+<main>
+
+    <div class="card">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">Мои бронирования</h1>
+                <p class="sub">История занятий и заявок.</p>
+            </div>
+            <span class="badge">bookings</span>
+        </div>
+
+        <div class="card__body">
+
+            <!-- сообщения -->
+            <div class="alert ok" th:if="${msg}">
+                <span th:text="${msg}"></span>
+            </div>
+            <div class="alert err" th:if="${error}">
+                <span th:text="${error}"></span>
+            </div>
+
+            <table class="table" style="margin-top:14px;">
+                <thead>
+                <tr>
+                    <th>Репетитор</th>
+                    <th>Начало</th>
+                    <th>Конец</th>
+                    <th>Статус</th>
+                    <th style="width: 280px;">Действия</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="b : ${bookings}">
+                    <td th:text="${b.slot.tutor.user.fullName}">—</td>
+
+                    <td th:text="${#temporals.format(
+        T(java.time.LocalDateTime).ofInstant(b.slot.startTs, T(java.time.ZoneId).systemDefault()),
+        'dd.MM.yyyy HH:mm')}">—</td>
+
+                    <td th:text="${#temporals.format(
+        T(java.time.LocalDateTime).ofInstant(b.slot.endTs, T(java.time.ZoneId).systemDefault()),
+        'dd.MM.yyyy HH:mm')}">—</td>
+
+                    <td>
+                        <span class="pill" th:text="${b.status}">PENDING</span>
+                    </td>
+
+                    <td>
+                        <div class="split" style="gap:10px;">
+
+                            <!-- ✅ Завершить занятие (DEMO: можно из PENDING) -->
+                            <form th:if="${b.status.name() != 'COMPLETED' and b.status.name() != 'CANCELED'}"
+                                  th:action="@{/bookings/{id}/complete(id=${b.id})}"
+                                  method="post"
+                                  style="margin:0;">
+
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}"/>
+
+                                <button class="btn primary" type="submit">
+                                    Завершить
+                                </button>
+                            </form>
+
+                            <!-- ✅ Оставить отзыв -->
+                            <a th:if="${b.status.name() == 'COMPLETED' and b.review == null}"
+                               th:href="@{/reviews/create/{id}(id=${b.id})}"
+                               class="btn ghost">
+                                Оставить отзыв
+                            </a>
+
+                            <!-- ✅ Отзыв уже есть -->
+                            <span th:if="${b.status.name() == 'COMPLETED' and b.review != null}"
+                                  class="pill">
+                                Отзыв оставлен
+                            </span>
+
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- если список пуст -->
+                <tr th:if="${#lists.isEmpty(bookings)}">
+                    <td colspan="5"
+                        style="text-align:center; padding:18px; opacity:.7;">
+                        У вас пока нет бронирований
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</main>
+</html>

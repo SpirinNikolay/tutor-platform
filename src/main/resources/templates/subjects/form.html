@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Предмет', ~{::main})}">
+<main class="center">
+
+    <div class="auth card" style="width:min(720px,100%);">
+        <div class="card__head">
+            <div>
+                <h1 class="h1" th:text="${subject.id == null ? 'Новый предмет' : 'Редактирование предмета'}">Предмет</h1>
+                <p class="sub">Название и категория.</p>
+            </div>
+            <span class="badge">форма</span>
+        </div>
+
+        <div class="card__body">
+            <div class="alert err" th:if="${error}">
+                <span th:text="${error}"></span>
+            </div>
+
+            <form method="post"
+                  th:action="${subject.id == null} ? @{/subjects} : @{/subjects/{id}(id=${subject.id})}">
+                <div class="field">
+                    <label class="label">Название</label>
+                    <input class="input" type="text" name="name" th:value="${subject.name}" required>
+                </div>
+
+                <div class="field">
+                    <label class="label">Категория</label>
+                    <input class="input" type="text" name="category" th:value="${subject.category}" placeholder="например: Точные">
+                </div>
+
+                <div class="split" style="margin-top:12px;">
+                    <button class="btn primary" type="submit"
+                            th:text="${subject.id == null ? 'Создать' : 'Сохранить'}">Сохранить</button>
+                    <a class="btn ghost" th:href="@{/subjects}">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</html>

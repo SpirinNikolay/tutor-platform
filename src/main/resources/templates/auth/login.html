@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Вход', ~{::main})}">
+<main class="center">
+
+    <div class="auth card">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">Вход</h1>
+                <p class="sub">Продолжите работу в TutorPlatform.</p>
+            </div>
+            <span class="badge">вход</span>
+        </div>
+
+        <div class="card__body">
+            <div class="alert err" th:if="${error}">
+                <span th:text="${error}"></span>
+            </div>
+
+            <form method="post" th:action="@{/auth/login}">
+                <div class="field">
+                    <label class="label">Email</label>
+                    <input class="input" type="email" name="email" required autofocus placeholder="name@example.com">
+                </div>
+
+                <div class="field">
+                    <label class="label">Пароль</label>
+                    <input class="input" type="password" name="password" required placeholder="••••••••">
+                </div>
+
+                <div class="split" style="margin-top:10px;">
+                    <button class="btn primary" type="submit">Войти</button>
+                    <a class="btn ghost" th:href="@{/auth/register}">Создать аккаунт</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</html>

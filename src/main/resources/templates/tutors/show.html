@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Профиль репетитора', ~{::main})}">
+<main>
+
+    <div class="card" style="max-width: 980px; margin: 0 auto;">
+        <div class="card__head">
+            <div>
+                <h1 class="h1"
+                    th:text="${tutor != null and tutor.user != null ? tutor.user.fullName : 'Профиль репетитора'}">
+                    Имя
+                </h1>
+                <p class="sub">Профиль репетитора, отзывы и доступное время.</p>
+            </div>
+            <span class="badge">профиль</span>
+        </div>
+
+        <div class="card__body">
+
+            <!-- Основная инфа -->
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 14px;">
+                <div class="card" style="margin:0;">
+                    <div class="card__body">
+                        <p class="sub" style="margin:0 0 8px;">О себе</p>
+                        <div th:text="${tutor != null && tutor.bio != null ? tutor.bio : '—'}" class="muted">—</div>
+
+                        <hr class="hr">
+
+                        <p class="sub" style="margin:0 0 8px;">Ставка/час</p>
+                        <div class="muted"
+                             th:text="${tutor != null && tutor.hourlyRate != null ? tutor.hourlyRate : '—'}">—</div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin:0;">
+                    <div class="card__body">
+                        <p class="sub" style="margin:0 0 8px;">Предметы</p>
+                        <div class="pills">
+                            <span th:if="${tutor == null || #lists.isEmpty(tutor.subjects)}" class="pill">—</span>
+                            <span th:each="s : ${tutor.subjects}" class="pill" th:text="${s.name}">Предмет</span>
+                        </div>
+
+                        <!-- ✅ кнопки только на СВОЁМ профиле репетитора -->
+                        <div sec:authorize="hasRole('TUTOR')"
+                             th:if="${currentUserId != null and tutor.user.id == currentUserId}"
+                             style="margin-top:14px;">
+                            <a class="btn ghost" th:href="@{/tutors/me/edit}">Мой профиль</a>
+                            <a class="btn ghost" th:href="@{/slots/me}">Мои слоты</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ✅ ОТЗЫВЫ -->
+            <div style="margin-top:18px;">
+                <p class="sub" style="margin: 0 0 10px;">Отзывы</p>
+
+                <div th:if="${#lists.isEmpty(reviews)}" class="muted">
+                    Пока нет отзывов
+                </div>
+
+                <div th:each="r : ${reviews}"
+                     class="card"
+                     style="margin: 10px 0 0;">
+
+                    <div class="card__body">
+                        <div class="split" style="justify-content:space-between; width:100%;">
+                            <div class="muted">
+                                <span th:text="${r.student.user.fullName}">Студент</span>
+                                <span style="opacity:.6;">•</span>
+
+                                <!-- ✅ форматируем дату отзыва -->
+                                <span th:text="${#temporals.format(
+                                        T(java.time.LocalDateTime).ofInstant(r.createdAt, T(java.time.ZoneId).systemDefault()),
+                                        'dd.MM.yyyy HH:mm')}">
+                                    Дата
+                                </span>
+                            </div>
+
+                            <span class="pill">
+                                Оценка:
+                                <span th:text="${r.rating}">5</span>/5
+                            </span>
+                        </div>
+
+                        <hr class="hr">
+
+                        <div th:text="${r.comment != null && !r.comment.isBlank() ? r.comment : '—'}"
+                             class="muted">
+                            —
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- СЛОТЫ: видно только студенту -->
+            <div sec:authorize="hasRole('STUDENT')" style="margin-top:18px;">
+                <p class="sub" style="margin: 0 0 10px;">Доступные слоты</p>
+
+                <div th:if="${#lists.isEmpty(slots)}" class="muted">
+                    Пока нет доступных слотов
+                </div>
+
+                <div th:each="s : ${slots}"
+                     class="split"
+                     style="align-items:center; padding:10px 0; border-top: 1px solid rgba(0,0,0,.06);">
+
+                    <!-- ✅ форматируем даты слота -->
+                    <div class="muted"
+                         th:text="${#temporals.format(T(java.time.LocalDateTime).ofInstant(s.startTs, T(java.time.ZoneId).systemDefault()), 'dd.MM.yyyy HH:mm')
+              + ' — ' +
+              #temporals.format(T(java.time.LocalDateTime).ofInstant(s.endTs, T(java.time.ZoneId).systemDefault()), 'dd.MM.yyyy HH:mm')}">
+                    </div>
+
+                    <form th:action="@{/bookings/{slotId}(slotId=${s.id})}"
+                          method="post"
+                          style="margin:0;">
+
+                        <input type="hidden"
+                               th:if="${_csrf != null}"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+                        <button class="btn primary" type="submit">Забронировать</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="split" style="margin-top: 16px;">
+                <a class="btn ghost" th:href="@{/tutors}">Назад к списку</a>
+                <a class="btn ghost"
+                   th:href="@{/bookings/my}"
+                   sec:authorize="hasRole('STUDENT')">
+                    Мои бронирования
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</main>
+</html>

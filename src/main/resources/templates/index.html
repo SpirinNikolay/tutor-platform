@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Главная', ~{::main})}">
+<main>
+
+    <div class="card">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">TutorPlatform</h1>
+                <p class="sub">Сервис подбора репетиторов: профили, предметы и личный кабинет.</p>
+            </div>
+            <span class="badge">главная</span>
+        </div>
+
+        <div class="card__body">
+            <div sec:authorize="isAnonymous()">
+                <div class="alert">Чтобы продолжить — войдите или зарегистрируйтесь.</div>
+                <div class="split" style="margin-top:12px;">
+                    <a class="btn primary" th:href="@{/auth/login}">Войти</a>
+                    <a class="btn ghost" th:href="@{/auth/register}">Регистрация</a>
+                </div>
+            </div>
+
+            <div sec:authorize="isAuthenticated()">
+                <div class="alert ok">Вы вошли. Перейдите в нужный раздел.</div>
+                <div class="split" style="margin-top:12px;">
+                    <a class="btn primary" th:href="@{/tutors}">Репетиторы</a>
+                    <a class="btn ghost" th:href="@{/subjects}">Предметы</a>
+                    <a class="btn ghost" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/users}">Админка</a>
+                    <a class="btn ghost" sec:authorize="hasRole('TUTOR')" th:href="@{/tutors/me/edit}">Мой профиль</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+</html>

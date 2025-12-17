@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout('Регистрация', ~{::main})}">
+<main class="center">
+
+    <div class="auth card">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">Регистрация</h1>
+                <p class="sub">Создайте аккаунт и выберите роль.</p>
+            </div>
+            <span class="badge">регистрация</span>
+        </div>
+
+        <div class="card__body">
+            <div class="alert err" th:if="${error}">
+                <span th:text="${error}"></span>
+            </div>
+
+            <form method="post" th:action="@{/auth/register}">
+                <div class="field"><label class="label">Email</label><input class="input" type="email" name="email" required></div>
+                <div class="field"><label class="label">ФИО</label><input class="input" type="text" name="fullName" required></div>
+                <div class="field"><label class="label">Пароль</label><input class="input" type="password" name="password" required></div>
+
+                <div class="field">
+                    <label class="label">Роль</label>
+                    <select name="role">
+                        <option value="STUDENT">Студент</option>
+                        <option value="TUTOR">Репетитор</option>
+                    </select>
+                </div>
+
+                <div class="split" style="margin-top:10px;">
+                    <button class="btn primary" type="submit">Создать</button>
+                    <a class="btn ghost" th:href="@{/auth/login}">Уже есть аккаунт</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</html>

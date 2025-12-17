@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Админка', ~{::main})}">
+<main>
+
+    <div class="card">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">Пользователи</h1>
+                <p class="sub">Управление ролями пользователей.</p>
+            </div>
+            <span class="badge">админка</span>
+        </div>
+
+        <div class="card__body">
+            <div class="alert ok" th:if="${msg}"><span th:text="${msg}"></span></div>
+            <div class="alert err" th:if="${error}"><span th:text="${error}"></span></div>
+
+            <table class="table" style="margin-top:14px;">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Email</th>
+                    <th>ФИО</th>
+                    <th>Роль</th>
+                    <th>Изменить роль</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.id}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td th:text="${u.fullName}"></td>
+                    <td><span class="pill" th:text="${u.role}">ROLE</span></td>
+                    <td>
+                        <form th:action="@{'/admin/users/' + ${u.id} + '/role'}" method="post" class="split">
+                            <select name="role" style="max-width: 220px;">
+                                <option th:each="r : ${roles}"
+                                        th:value="${r}"
+                                        th:text="${r}"
+                                        th:selected="${r} == ${u.role}"></option>
+                            </select>
+                            <button class="btn primary" type="submit">Сохранить</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</main>
+</html>

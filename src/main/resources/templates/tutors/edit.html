@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{fragments/layout :: layout('Мой профиль', ~{::main})}">
+<main>
+
+    <div class="card" style="max-width: 900px; margin: 0 auto;">
+        <div class="card__head">
+            <div>
+                <h1 class="h1">Мой профиль</h1>
+                <p class="sub">Обновите ставку и выберите предметы.</p>
+            </div>
+            <span class="badge">edit</span>
+        </div>
+
+        <div class="card__body">
+            <div class="alert err" th:if="${error}">
+                <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/tutors/me/edit}" method="post">
+                <div class="field">
+                    <label>Ставка/час</label>
+                    <input name="hourlyRate"
+                           th:value="${me.hourlyRate}"
+                           placeholder="например 20.00">
+                </div>
+
+                <div class="field">
+                    <label>Предметы</label>
+                    <div class="grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+                        <label class="chk" th:each="s : ${allSubjects}">
+                            <input type="checkbox" name="subjectIds"
+                                   th:value="${s.id}"
+                                   th:checked="${me.subjects != null and me.subjects.contains(s)}">
+                            <span th:text="${s.name}">Subject</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="split" style="margin-top: 14px;">
+                    <button class="btn primary" type="submit">Сохранить</button>
+                    <a class="btn ghost" th:href="@{/tutors}">К списку</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</html>
